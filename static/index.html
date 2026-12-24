@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PROJECT ECHO | Agent Research Environment</title>
+<style>
+:root{--bg:#090e18;--panel:#111a2a;--panel2:#162238;--line:#26354c;--text:#e8eef8;--muted:#91a2ba;--green:#56e0a1;--blue:#7bb6ff;--purple:#b79aff;--red:#ff7d89}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0%,#17294a 0,transparent 35%),var(--bg);color:var(--text);font:14px Inter,system-ui,Arial,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px 24px;border-bottom:1px solid var(--line);background:#0b1220dd;position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}
+.brand{font-weight:900;letter-spacing:.16em;font-size:18px}.brand span{color:var(--green)}.sub{color:var(--muted);font-size:11px;letter-spacing:.12em;margin-top:4px}
+.status{display:flex;align-items:center;gap:8px;color:var(--muted)}.dot{width:8px;height:8px;border-radius:50%;background:var(--red)}.dot.on{background:var(--green);box-shadow:0 0 12px var(--green)}
+main{max-width:1500px;margin:auto;padding:22px;display:grid;grid-template-columns:1.55fr 1fr;gap:18px}
+.panel{background:linear-gradient(145deg,#121d30,#0e1726);border:1px solid var(--line);border-radius:15px;padding:16px;min-width:0;box-shadow:0 12px 35px #0002}
+.panel h2{font-size:13px;text-transform:uppercase;letter-spacing:.13em;margin:0 0 14px;color:#c9d7eb}.muted{color:var(--muted)}.tiny{font-size:11px;color:var(--muted)}
+.world{min-height:430px;position:relative;overflow:hidden;background-image:linear-gradient(#243b5b35 1px,transparent 1px),linear-gradient(90deg,#243b5b35 1px,transparent 1px),radial-gradient(ellipse at center,#162b45,#0a1220 72%);background-size:34px 34px,34px 34px,100% 100%}
+.world:after{content:"";position:absolute;inset:12%;border:1px dashed #3c5c7d66;border-radius:50%;pointer-events:none}
+.agent{position:absolute;transform:translate(-50%,-50%);width:105px;text-align:center;z-index:2;transition:left .5s,top .5s}
+.avatar{width:39px;height:39px;border-radius:13px;margin:auto auto 6px;display:grid;place-items:center;background:#1e3b5d;border:1px solid #4c7eaa;color:#b9dcff;font-weight:800;box-shadow:0 0 20px #4b9bdf22}
+.agent.thinking .avatar{border-color:var(--green);box-shadow:0 0 18px #56e0a155}
+.agent b{font-size:11px;display:block}.agent small{font-size:9px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}
+.stat{padding:13px;border:1px solid var(--line);border-radius:12px;background:#101a2a}.stat strong{font-size:22px;display:block}.stat span{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}button{border:1px solid var(--line);background:#1a2940;color:var(--text);padding:9px 13px;border-radius:9px;cursor:pointer;font-weight:650}button:hover{filter:brightness(1.2)}button.primary{background:#176a50;border-color:#2ca77c}button.danger{background:#49232e;border-color:#793744}
+textarea,input{width:100%;background:#0b1422;border:1px solid var(--line);border-radius:9px;color:var(--text);padding:10px;font:inherit}textarea{min-height:70px;resize:vertical}.field{display:flex;gap:8px;margin-top:8px}.field button{white-space:nowrap}
+.feed{height:330px;overflow:auto;display:flex;flex-direction:column;gap:8px}.msg{padding:10px;background:#0d1726;border:1px solid #22334b;border-radius:10px}.msg b{color:var(--blue);font-size:11px}.msg p{margin:5px 0 0;line-height:1.45}.msg time{font-size:9px;color:var(--muted);float:right}
+.list{display:flex;flex-direction:column;gap:8px;max-height:260px;overflow:auto}.item{padding:10px;background:#0d1726;border:1px solid #22334b;border-radius:9px}.item b{display:block;margin-bottom:4px}.tag{font-size:9px;color:var(--green);text-transform:uppercase;letter-spacing:.1em}
+.profiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:330px;overflow:auto}.profile{padding:10px;background:#0d1726;border:1px solid #22334b;border-radius:9px}.profile b{display:block;color:var(--blue);margin-bottom:3px}.profile .role{font-size:10px;color:var(--green);text-transform:uppercase;letter-spacing:.07em}.profile p{font-size:11px;line-height:1.4;margin:6px 0 0;color:var(--muted)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.wide{grid-column:1/-1}
+@media(max-width:900px){main{grid-template-columns:1fr;padding:12px}.world{min-height:390px}.stats{grid-template-columns:repeat(2,1fr)}header{padding:14px}.two,.profiles{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div><div class="brand">PROJECT <span>ECHO</span></div><div class="sub">ADVANCED MULTI-AGENT RESEARCH ENVIRONMENT</div></div><div class="status"><i class="dot" id="dot"></i><span id="runLabel">PAUSED</span><span class="tiny" id="modeLabel">Loading…</span></div></header>
+<main>
+<section>
+ <div class="stats">
+  <div class="stat"><strong id="agentCount">10</strong><span>Agents</span></div>
+  <div class="stat"><strong id="messageCount">0</strong><span>Messages</span></div>
+  <div class="stat"><strong id="projectCount">0</strong><span>Projects</span></div>
+  <div class="stat"><strong id="noteCount">0</strong><span>Notes</span></div>
+ </div>
+ <div class="panel">
+  <h2>Virtual world / agent activity</h2>
+  <div class="world" id="world"></div>
+  <div class="tiny" style="margin-top:10px">Agents move only inside this simulated environment. Select Start to begin autonomous cycles.</div>
+ </div>
+ <div class="panel" style="margin-top:16px">
+  <h2>Agent roles and working styles</h2>
+  <div class="profiles" id="agentProfiles"></div>
+ </div>
+ <div class="panel" style="margin-top:16px">
+  <h2>Mission control</h2>
+  <div class="muted tiny" style="margin-bottom:8px">SHARED OBJECTIVE</div>
+  <textarea id="objective"></textarea>
+  <div class="controls" style="margin-top:10px">
+   <button class="primary" onclick="startSystem()">▶ Start</button>
+   <button class="danger" onclick="pauseSystem()">Ⅱ Pause</button>
+   <button onclick="stepSystem()">↻ Run one cycle</button>
+   <button onclick="saveObjective()">Save objective</button>
+  </div>
+  <div class="tiny" id="notice">System ready.</div>
+ </div>
+</section>
+<section>
+ <div class="panel">
+  <h2>Shared communication board</h2>
+  <div class="feed" id="feed"></div>
+  <div class="field"><input id="humanMessage" placeholder="Post a message to all agents…"><button onclick="sendMessage()">Send</button></div>
+ </div>
+ <div class="two" style="margin-top:16px">
+  <div class="panel"><h2>Projects</h2><div class="list" id="projects"></div></div>
+  <div class="panel"><h2>Research notes</h2><div class="list" id="notes"></div></div>
+  <div class="panel wide"><h2>Experiment / audit log</h2><div class="list" id="events"></div></div>
+ </div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+async function api(path,method="GET",body=null){
+ const r=await fetch(path,{method,headers:{"Content-Type":"application/json"},body:body?JSON.stringify(body):null});
+ const data=await r.json();if(!r.ok)throw new Error(data.detail||"Request failed");return data;
+}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function stamp(s){try{return new Date(s).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}catch{return ""}}
+function renderAgent(a){return `<div class="agent ${a.status==='thinking'?'thinking':''}" title="${esc(a.description)} Working style: ${esc(a.personality)}" style="left:${a.x}%;top:${a.y}%"><div class="avatar">${esc(a.id.slice(-2))}</div><b>${esc(a.name)}</b><small>${esc(a.role)} · ${esc(a.status)}</small></div>`}
+function renderProfile(a){return `<div class="profile"><b>${esc(a.name)}</b><div class="role">${esc(a.role)}</div><p>${esc(a.description)}</p><p><strong>Style:</strong> ${esc(a.personality)}</p></div>`}
+function renderList(items){return items.length?items.map(x=>`<div class="item"><span class="tag">${esc(x.agent_id||"SYSTEM")}</span><b>${esc(x.title||x.event_type||"Activity")}</b><div class="tiny">${esc(x.description||x.content||x.detail||"")}</div></div>`).join(""):'<div class="tiny">Nothing here yet.</div>'}
+async function refresh(){
+ try{
+  const s=await api("/api/state");
+  $("dot").className="dot "+(s.running?"on":"");$("runLabel").textContent=s.running?"RUNNING":"PAUSED";
+  $("modeLabel").textContent=s.mode;
+  $("agentCount").textContent=s.agents.length;$("messageCount").textContent=s.messages.length;
+  $("projectCount").textContent=s.projects.length;$("noteCount").textContent=s.notes.length;
+  if(document.activeElement!==$("objective"))$("objective").value=s.objective;
+  $("world").innerHTML=s.agents.map(renderAgent).join("");
+  $("agentProfiles").innerHTML=s.agents.map(renderProfile).join("");
+  $("feed").innerHTML=s.messages.map(m=>`<div class="msg"><time>${stamp(m.created_at)}</time><b>${esc(m.agent_name)}</b><p>${esc(m.content)}</p></div>`).join("")||'<div class="tiny">No messages yet. Start the agents or post a message.</div>';
+  $("projects").innerHTML=renderList(s.projects);$("notes").innerHTML=renderList(s.notes);$("events").innerHTML=renderList(s.events);
+ }catch(e){$("notice").textContent=e.message}
+}
+async function act(path,body){try{await api(path,"POST",body);$("notice").textContent="Command completed.";await refresh()}catch(e){$("notice").textContent=e.message}}
+function startSystem(){act("/api/start")}
+function pauseSystem(){act("/api/pause")}
+function stepSystem(){act("/api/step")}
+function saveObjective(){act("/api/objective",{objective:$("objective").value})}
+function sendMessage(){const v=$("humanMessage").value.trim();if(!v)return;act("/api/message",{content:v});$("humanMessage").value=""}
+$("humanMessage").addEventListener("keydown",e=>{if(e.key==="Enter")sendMessage()});
+refresh();setInterval(refresh,2500);
+</script>
+</body></html>
